@@ -33,6 +33,20 @@ Thanks for helping improve Clipulse.
 4. Run the smallest meaningful verification for the area you touched.
 5. Summarize user-facing impact, validation, and any known limitations in the PR template.
 
+## Build and verify a change
+
+From the repository root, use Node.js 22.12+, npm 10+, Python 3.12+ and uv. Run `npm run bootstrap:self-hosted:stable` to install locked dependencies and build the collector and stable adapters. Run `npm run build` as well for Gemini CLI or OpenCode.
+
+| Area | Start here | Focused checks |
+| --- | --- | --- |
+| Operator docs and translated READMEs | [Documentation tests](./test/docs) | `npm run smoke:repo-guardrails` and check every language link, including Russian |
+| Event handling and local buffering | [Collector](./packages/collector-core) and the affected adapter under [packages](./packages) | `npm run smoke:stable` or `npm run smoke:experimental` for the affected hosts |
+| API, SQLite and reports | [API](./apps/api) | `npm run test:py` and `npm run lint:api` |
+| Dashboard compatibility | [Web app](./apps/web) and [contracts](./contracts) | `npm run test:js:release:stable` and the local session example in the [README](./README.en.md) |
+| Release assets | [Packaging guide](./docs/release-and-packaging.md) and [Python package description](./README.package.md) | `npm run check:py-build` followed by `npm run check:py-install-smoke` |
+
+For adapter changes, include a synthetic event and explain what reaches the API and what stays local. For dashboard changes, describe the observable result after sign-in. Keep tokens, raw prompts and real project paths out of examples and screenshots.
+
 ## Validation
 
 - Docs-only changes should still run the relevant docs parity checks when they protect the touched surface.

@@ -1,143 +1,85 @@
 # Clipulse
 
-[简体中文](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [Español](./README.es.md) | [Français](./README.fr.md) | [한국어](./README.ko.md)
+[简体中文](./README.md) · [繁體中文](./README.zh-TW.md) · English · [日本語](./README.ja.md) · [Русский](./README.ru.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [한국어](./README.ko.md)
 
 [![Beta Checks](https://github.com/Boulea7/Clipulse/actions/workflows/beta-checks.yml/badge.svg)](https://github.com/Boulea7/Clipulse/actions/workflows/beta-checks.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0f766e.svg)](./LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-1d4ed8.svg)](./pyproject.toml)
 [![Node 22.12+](https://img.shields.io/badge/node-22.12%2B-111827.svg)](./package.json)
 
-> Self-hosted, privacy-first activity tracking for `Claude Code`, `Codex`, `Gemini CLI`, and `OpenCode`.
+Clipulse collects hook and plugin events from coding agents in a SQLite database you host. Use the dashboard to compare active time, wait time, file changes, languages and models. You can share a README badge while keeping the dashboard private.
 
-Clipulse is a self-hosted activity tracker for coding-agent CLIs. It turns local hooks and plugin events into privacy-aware summaries, a lightweight dashboard, and README-ready badges without uploading source contents or raw prompts.
+| Support | Agents | Sample configuration |
+| --- | --- | --- |
+| First-class support today | [`Claude Code`](./packages/adapter-claude/README.md) · [`Codex`](./packages/adapter-codex/README.md) | [Claude](./packages/adapter-claude/hooks/hooks.json) · [Codex](./packages/adapter-codex/examples/hooks.json) |
+| Experimental adapters | [`Gemini CLI`](./packages/adapter-gemini/README.md) · [`OpenCode`](./packages/adapter-opencode/README.md) | [Gemini](./packages/adapter-gemini/examples/.gemini/settings.json) · [OpenCode](./packages/adapter-opencode/examples/clipulse.ts) |
 
-## Why Clipulse
+By default, adapters send a hashed project root, host and model names, timestamps and aggregate counts. Raw local paths, source text, prompts and transcripts stay on your machine.
 
-- Keep the API, SQLite database, and dashboard on infrastructure you control.
-- Track active time, wait time, file deltas, languages, models, and host mix from one bounded event contract.
-- Publish badges and README snippets without opening the private dashboard.
-- Start from a source checkout today, then move to built Python release artifacts when you want a cleaner packaging path.
+## Record your first session locally
 
-By default, Clipulse keeps the wire format narrow: it sends bounded activity metadata such as a hashed `project_root` scope key, host and model names, timestamps, aggregate language stats, and file-delta counts. It does not send raw local paths, source contents, raw prompts, or raw transcripts by default.
+Open two terminals at the repository root. You’ll need Node.js 22.12+, npm 10+, Python 3.12+ and uv.
 
-## What You Get
+<details>
+<summary>Install with a coding agent</summary>
 
-- A single deployable FastAPI runtime under `apps/api` with the bundled dashboard from `apps/web`.
-- Shared collection and delivery logic in `packages/collector-core`.
-- Stable adapters for `Claude Code` and `Codex`.
-- Experimental adapters for `Gemini CLI` and `OpenCode`.
-- First-party compatibility artifacts, including `/contracts/dashboard-compat.v1.json`.
+> Read README.en.md and docs/self-hosting-and-integration.md. Follow the local setup, migrate the database and verify the example session. Ask before changing the environment or starting services. Report redacted commands, outstanding variables and results. Do not create tags or releases.
 
-## Support Matrix
+</details>
 
-- First-class support today: `Claude Code`, `Codex`
-- Experimental today: `Gemini CLI`, `OpenCode`
-- Diagnostics you can use right away: `/healthz`, `/api/v1/status`, `doctor`, `pending`
-
-## Usage Reports, PWA, And Local Entry Points
-
-Clipulse now includes private usage reports and local app surfaces on top of the
-existing activity tracker:
-
-```bash
-clipulse usage daily --json
-clipulse usage weekly --compact
-clipulse usage monthly --since 2026-05-01 --until 2026-05-20
-clipulse usage session --project my-project
-clipulse usage blocks
-clipulse usage statusline
-clipulse sources status
-```
-
-`clipulse sources status` checks common local source directories for coarse
-existence and file-count diagnostics only. Default paths are shown as `~/...`;
-custom paths are redacted, and the command does not read prompts, transcripts,
-source contents, or credentials.
-
-The dashboard now has the first Overview / Reports / Providers / Settings
-information architecture, plus a PWA manifest, service worker, and offline
-shell. The service worker caches static shell assets only and keeps private API
-responses network-only.
-
-The macOS menu bar P0 includes both the `/api/v1/menubar/*` contract and a
-SwiftUI `MenuBarExtra` companion in `apps/menubar-macos`. It shows local
-aggregate status only and does not expose prompts, transcripts, source contents,
-raw paths, or credentials. The Swift companion only connects to loopback API
-URLs by default, and provider quota risk is shown as `unknown` until real
-polling is implemented.
-
-## Install With a Coding Agent
-
-If you want the fastest path, open the repository in `Claude Code`, `Codex`, or `OpenCode`, then paste the prompt below.
-
-- Let the agent read this README plus `docs/self-hosting-and-integration.md` first.
-- Review and approve commands on your machine, especially env var setup and long-running server commands.
-- Use the manual Quickstart below only if you prefer to install everything yourself.
-
-```text
-You are in the Clipulse repository root. Read README.en.md and docs/self-hosting-and-integration.md first, then complete a full local installation for this machine.
-
-Goals:
-1. Install the required Node.js and Python dependencies.
-2. Set up the environment variables for a protected local deployment. If I have not provided real secrets yet, use obvious placeholders and clearly tell me what I must replace afterward.
-3. Run the database migration.
-4. Start the API locally on 127.0.0.1:8000.
-5. Send the checked-in Codex smoke fixture through the local API.
-6. Confirm that the dashboard login page loads and tell me how to sign in.
-7. If something fails, diagnose it, fix the issue, and continue until the local installation works.
-8. Do not create tags, releases, or modify unrelated files.
-
-At the end, print:
-- every command you ran
-- every environment variable I still need to replace
-- the exact verification result
-```
-
-## Quickstart
-
-Requirements:
-
-- `Node.js 22.12+`
-- `npm 10+`
-- `Python 3.12+`
-- `uv`
-
-1. Build the stable self-hosted checkout and install Python dependencies.
+In terminal A, build the stable adapters and start the API. Replace the three placeholders with distinct random secrets before running the commands.
 
 ```bash
 npm run bootstrap:self-hosted:stable
-```
-
-2. Start Clipulse with protected mode enabled.
-
-```bash
 export CLIPULSE_DATABASE_URL="sqlite+pysqlite:///$(pwd)/clipulse.sqlite3"
-export CLIPULSE_STATE_DIR="/tmp/clipulse-state"
+export CLIPULSE_STATE_DIR="$PWD/.clipulse-private/state"
 export CLIPULSE_DASHBOARD_TOKEN="replace-with-a-random-dashboard-token"
 export CLIPULSE_API_BEARER_TOKEN="replace-with-a-random-api-token"
 export CLIPULSE_SESSION_SECRET="replace-with-a-long-random-session-secret"
 uv run clipulse-migrate upgrade "$CLIPULSE_DATABASE_URL"
-uv run clipulse-api
+uv run clipulse-api --host 127.0.0.1 --port 8000
 ```
 
-Use `CLIPULSE_ALLOW_INSECURE_NO_AUTH=1` only for local debugging when you explicitly want to skip dashboard auth. For a quick same-machine dashboard smoke, run:
-
-```bash
-CLIPULSE_ALLOW_INSECURE_NO_AUTH=1 PYTHONPATH=apps/api uv run clipulse-api --host 127.0.0.1 --port 8000
-```
-
-3. Send one checked-in smoke fixture through the stable `Codex` adapter path.
+In terminal B, reuse the API bearer token from A. The health check should return 204. The example updates the fixture’s directory and timestamp in memory only.
 
 ```bash
 export CLIPULSE_API_URL="http://127.0.0.1:8000"
-export CLIPULSE_API_BEARER_TOKEN="replace-with-your-api-token"
-ROOT="$(pwd)"
-sed "s|__CODEX_SMOKE_PROJECT_ROOT__|$ROOT|g" packages/adapter-codex/examples/smoke/session-start.json \
-  | node packages/adapter-codex/dist/cli.js
+export CLIPULSE_API_BEARER_TOKEN="reuse-the-token-from-terminal-a"
+export CLIPULSE_STATE_DIR="$PWD/.clipulse-private/state"
+export CLIPULSE_DATABASE_URL="sqlite+pysqlite:///$(pwd)/clipulse.sqlite3"
+curl -i "$CLIPULSE_API_URL/healthz"
+node -e '
+  const event = require("./packages/adapter-codex/examples/smoke/session-start.json")
+  event.cwd = process.cwd()
+  event.event_time = new Date().toISOString()
+  console.log(JSON.stringify(event))
+' | node packages/adapter-codex/dist/cli.js
 ```
 
-4. Open `http://127.0.0.1:8000/`, sign in with `CLIPULSE_DASHBOARD_TOKEN`, and confirm the first session appears.
-5. If you are preparing the full stable release asset set from the checkout, also run:
+Open the [local dashboard](http://127.0.0.1:8000/), sign in with `CLIPULSE_DASHBOARD_TOKEN` and look for a Codex session. A start event alone may show zero elapsed time. To collect future events, configure your agent using the table above.
+
+## Check delivery and read reports
+
+`/healthz` only checks liveness. If the session is missing, check runtime settings at `/api/v1/status`, then inspect the collector and its queue from terminal B. The reports read the same SQLite database directly.
+
+```bash
+node packages/collector-core/dist/cli.js doctor
+node packages/collector-core/dist/cli.js pending
+uv run clipulse usage session
+uv run clipulse usage daily --json
+uv run clipulse usage weekly --compact
+uv run clipulse usage monthly --since 2026-05-01 --until 2026-05-20
+uv run clipulse usage blocks
+uv run clipulse usage statusline
+uv run clipulse sources status
+```
+
+`sources status` checks directories and counts files without reading conversation content. Events without token or cost data still contribute to time reports. The [reports and PWA guide](./docs/usage-reports-pwa-menubar.md) covers optional fields and caching. Only the static interface is cached offline. The [macOS menu bar app](./docs/menubar-macos-p0.md) defaults to loopback and shows `unknown` for quota risk until polling is available.
+
+For dashboard diagnostics, compare the server response with [`/contracts/dashboard-compat.v1.json`](./contracts/dashboard-compat.v1.json). Run `npm run smoke:stable` for stable integrations. For experimental adapters, run `npm run build` before `npm run smoke:experimental`.
+
+<details>
+<summary>Build and verify release assets</summary>
 
 ```bash
 npm run check:py-build
@@ -147,7 +89,7 @@ node scripts/release-assets.mjs checksums
 npm run check:release-assets:stable
 ```
 
-For a diagnostics-first path, continue with `docs/self-hosting-and-integration.md`. Repo smoke lanes stay split on purpose: `npm run smoke:stable` covers the stable path, and `npm run smoke:experimental` adds the experimental host lane.
+</details>
 
 ## Example Output
 
@@ -171,16 +113,6 @@ The same public pattern also exists for `today-time` and `this-week-time`.
 - [Support](./SUPPORT.md): public help paths and what to include in a request
 - [Security policy](./SECURITY.md): private reporting path for vulnerabilities and privacy leaks
 - [Changelog](./CHANGELOG.md): release-facing history
-
-<details>
-<summary>Adapter entry points and checked examples</summary>
-
-- Stable adapter docs: [packages/adapter-claude/README.md](./packages/adapter-claude/README.md), [packages/adapter-codex/README.md](./packages/adapter-codex/README.md)
-- Stable checked examples: [packages/adapter-claude/hooks/hooks.json](./packages/adapter-claude/hooks/hooks.json), [packages/adapter-codex/examples/hooks.json](./packages/adapter-codex/examples/hooks.json)
-- Experimental adapter docs: [packages/adapter-gemini/README.md](./packages/adapter-gemini/README.md), [packages/adapter-opencode/README.md](./packages/adapter-opencode/README.md)
-- Experimental checked examples: [packages/adapter-gemini/examples/.gemini/settings.json](./packages/adapter-gemini/examples/.gemini/settings.json), [packages/adapter-opencode/examples/clipulse.ts](./packages/adapter-opencode/examples/clipulse.ts)
-
-</details>
 
 ## onWatch, ccusage, And tokscale References
 
